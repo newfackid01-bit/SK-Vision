@@ -273,7 +273,7 @@ const info = makePanel(`
   <p><b>Open palm, hold still</b> for the menu</p>`, 400, 'info');
 const web = makePanel(`
   <div class="wbar"><button data-act="wBack">Back</button><button data-act="wReload">Reload</button>
-    <a class="btn wOpen" target="_blank" rel="noopener">Open in Safari</a><button data-act="flat" data-p="web">👆 Touch</button><button data-act="wClose">Close</button></div>
+    <a class="btn wOpen" target="_blank" rel="noopener">Open in browser</a><button data-act="flat" data-p="web">👆 Touch</button><button data-act="wClose">Close</button></div>
   <div class="wbox"><iframe class="wf" referrerpolicy="no-referrer"></iframe><div class="wtip">Blank page? That site blocks being opened inside other apps. Tap "Open in Safari".</div></div>
   <div class="wlinks">${[['Wikipedia','https://en.m.wikipedia.org/wiki/Virtual_reality'],['Maps','https://maps.google.com/maps?q=Coimbatore&output=embed'],['OpenStreetMap','https://www.openstreetmap.org/export/embed.html?bbox=76.90,10.98,77.02,11.06&layer=mapnik'],['Hacker News','https://news.ycombinator.com/'],['Example','https://example.com/']]
     .map(([n, u]) => `<button data-act="wGo" data-u="${u}">${n}</button>`).join('')}</div>`, 720, 'webp', 1300);
@@ -1120,12 +1120,8 @@ async function startSpatial(afterButton = null){
     st('Camera unavailable — starting in touch-control space.');
     toast('Camera is off. You can still look around by dragging the screen.');
   }
-  if (cam.srcObject) {
-    st('Loading hand tracking (about 8 MB)…');
-    try { await loadHands(st); } catch { toast('Hand tracking failed to load. Touch controls are still available.'); }
-  } else {
-    st('Touch-control space ready.');
-  }
+  const hasCamera = !!cam.srcObject;
+  st(hasCamera ? 'Starting your space…' : 'Touch-control space ready.');
   applyViewMode(viewMode);
   $('#start').remove();
   loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
@@ -1133,6 +1129,12 @@ async function startSpatial(afterButton = null){
   addEventListener('pagehide', saveLayout); document.addEventListener('visibilitychange', () => { if (document.hidden) saveLayout(); });
   setTimeout(() => { restoreLayout(); setInterval(saveLayout, 3000); }, 450);
   if (!motionOK) toast('Motion is off, so things will not stay put');
+  // Do not block app launch while the hand-tracking model downloads. Touch controls work immediately.
+  if (hasCamera) {
+    $('#chipT').textContent = 'Loading hand tracking…';
+    loadHands(st).then(() => toast('Hand tracking ready. Raise an open palm for the app ring.'))
+      .catch(() => toast('Hand tracking failed to load. Touch controls are ready.'));
+  }
   if (afterButton) run(afterButton);
 }
 $('#go').addEventListener('click', () => startSpatial());
