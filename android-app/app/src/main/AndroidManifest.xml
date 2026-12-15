@@ -5,7 +5,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="SK Vision"
+        android:label="@string/app_name"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
