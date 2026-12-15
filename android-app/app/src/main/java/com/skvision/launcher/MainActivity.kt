@@ -13,8 +13,6 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.graphics.Color
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -42,15 +40,11 @@ class MainActivity : Activity() {
         ))
         setContentView(root)
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+        if (checkSelfPermission(Manifest.permission.CAMERA)
             == PackageManager.PERMISSION_GRANTED) {
             startVision(root)
         } else {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.CAMERA),
-                cameraRequestCode
-            )
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), cameraRequestCode)
         }
     }
 
@@ -72,9 +66,7 @@ class MainActivity : Activity() {
                 override fun onPermissionRequest(request: PermissionRequest) {
                     runOnUiThread {
                         val wantsCamera = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
-                        val hasCamera = ContextCompat.checkSelfPermission(
-                            this@MainActivity, Manifest.permission.CAMERA
-                        ) == PackageManager.PERMISSION_GRANTED
+                        val hasCamera = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
                         if (wantsCamera && hasCamera) {
                             val allowed = request.resources.filter {
                                 it == PermissionRequest.RESOURCE_VIDEO_CAPTURE
