@@ -718,6 +718,7 @@ const acts = {
   exitMode: () => setMode('ui')
 };
 function run(b){
+  if (b.closest('#start')) { startSpatial(b); return; }
   b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 180);
   const inRing = !!b.closest('#ring');
   const f = acts[b.dataset.act]; f && f(b);
@@ -1071,7 +1072,7 @@ addEventListener('pointermove', e => { if (touchTip) touchTip = [e.clientX, e.cl
 addEventListener('pointerup', () => { touchTip = null; });
 
 /* ---------- start ---------- */
-$('#go').addEventListener('click', async () => {
+async function startSpatial(afterButton = null){
   const stEl = $('#st'), st = t => stEl.textContent = t;
   $('#go').disabled = true;
   try {
@@ -1095,7 +1096,9 @@ $('#go').addEventListener('click', async () => {
   addEventListener('pagehide', saveLayout); document.addEventListener('visibilitychange', () => { if (document.hidden) saveLayout(); });
   setTimeout(() => { restoreLayout(); setInterval(saveLayout, 3000); }, 450);
   if (!motionOK) toast('Motion is off, so things will not stay put');
-});
+  if (afterButton) run(afterButton);
+}
+$('#go').addEventListener('click', () => startSpatial());
 }
 </script>
 </body>
