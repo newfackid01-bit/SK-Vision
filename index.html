@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SHAM</title>
+<title>SHAWN</title>
 <style>
 /* VOICE: playful tech demo, Quest-like calm glass
    IDEA: a mixed-reality headset home screen living in your room
@@ -146,17 +146,17 @@ button.sel{border-color:var(--acc);color:var(--acc)}
   <button id="menuBtn" data-act="menu">Menu</button>
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
   <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
-  <div id="shot" hidden><img id="shotImg" alt="SHAM snapshot"><p>Long-press the picture to save it to Photos</p>
+  <div id="shot" hidden><img id="shotImg" alt="SHAWN snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
 
 <div id="start">
   <div class="card">
-    <h1>SHAM <span>Spatial</span></h1>
+    <h1>SHAWN <span>Spatial</span></h1>
     <p>A spatial 3D experience for Android, inspired by Meta Quest and Apple Vision Pro.</p>
     <div class="modePick"><button type="button" class="sel" data-view="phone">Phone mode<br><small>Hand-controlled screen</small></button><button type="button" data-view="stereo">Cardboard VR<br><small>Split-screen headset</small></button></div>
     <ul><li>Allow camera access for hand tracking</li><li>Keep your hand visible in front of the rear camera</li><li>Cardboard mode is designed for a compatible phone headset</li></ul>
-    <button id="go">Start SHAM</button>
+    <button id="go">Start SHAWN</button>
     <div id="st"></div>
   </div>
 </div>
@@ -289,7 +289,7 @@ const ps = makePanel(`
   <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">🎮 PS5</b>
     <button data-act="psCode">Enter code</button><button data-act="gameMode" class="gmB">⚡ Game mode</button><button data-act="psUnmute" class="psSnd">🔊 Sound</button><button data-act="psClose">Close</button></div>
   <div class="scr"><canvas class="castC" width="1280" height="720"></canvas></div>
-  <p class="sub psSt" style="margin:10px 6px 0">On your Mac open <b>raw.githack.com/Sudhakaran7/SHAM/main/cast.html</b> (Chrome is best), then Menu → PS5 cast → type the code.</p>`, 960, 'psp', 1950);
+  <p class="sub psSt" style="margin:10px 6px 0">On your Mac open <b>raw.githack.com/Sudhakaran7/SHAWN/main/cast.html</b> (Chrome is best), then Menu → PS5 cast → type the code.</p>`, 960, 'psp', 1950);
 ps.element.hidden = true;
 let castPeer = null;
 /* the stream plays in a tiny hidden <video>; frames are painted onto a canvas in the 3D screen
@@ -666,7 +666,7 @@ const acts = {
   maps: () => { openWeb('https://maps.google.com/maps?q=Coimbatore&output=embed'); front(web); },
   kb: () => front(kb, -.12), wxHere: () => { front(wx); $('#bWx').textContent = 'Hide weather'; },
   worldT: () => setWorld(world === 'room' ? 'space' : 'room'),
-  ext: e => { const w = window.open(e.dataset.u, '_blank'); if (!w) toast('Tap that icon with your finger to open it (it leaves SHAM)'); },
+  ext: e => { const w = window.open(e.dataset.u, '_blank'); if (!w) toast('Tap that icon with your finger to open it (it leaves SHAWN)'); },
   key: e => { kText += e.dataset.k; kShow(); }, bksp: () => { kText = kText.slice(0, -1); kShow(); },
   kClear: () => { kText = ''; kShow(); }, kClose: () => { kb.element.hidden = true; },
   kGo: () => { if (!kText.trim()) return toast('Type something first'); openWeb(kText.trim()); front(web); },
@@ -1023,12 +1023,12 @@ function snapshot(){
   gl.render(glScene, camera); x.drawImage($('#gl'), 0, 0, W, H);
   x.drawImage(fxc, 0, 0, W, H); x.drawImage(hc, 0, 0, W, H);
   x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(W - 128, H - 40, 116, 28);
-  x.fillStyle = '#5ee0ff'; x.font = '700 15px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('SHAM', W - 70, H - 25);
+  x.fillStyle = '#5ee0ff'; x.font = '700 15px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('SHAWN', W - 70, H - 25);
   const url = c.toDataURL('image/jpeg', .9);
   $('#shotImg').src = url; $('#shot').hidden = false; hideRing(); toggleMenu(false);
   $('#shareB').onclick = async () => {
-    try { const blob = await (await fetch(url)).blob(), f = new File([blob], 'SHAM.jpg', {type: 'image/jpeg'});
-      if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], title: 'SHAM'}); else toast('Long-press the picture to save it');
+    try { const blob = await (await fetch(url)).blob(), f = new File([blob], 'SHAWN.jpg', {type: 'image/jpeg'});
+      if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], title: 'SHAWN'}); else toast('Long-press the picture to save it');
     } catch {}
   };
 }
