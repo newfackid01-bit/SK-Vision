@@ -179,6 +179,17 @@ const cssL = new CSS3DRenderer(), cssR = new CSS3DRenderer();
 cssL.domElement.className='css3d'; cssR.domElement.className='css3d';
 $('#eyeL').appendChild(cssL.domElement); $('#eyeR').appendChild(cssR.domElement);
 const css = cssL, stereo = new THREE.StereoCamera(); stereo.eyeSep=64;
+const stereoSceneL = new THREE.Scene(), stereoSceneR = new THREE.Scene(), stereoClones = new Map();
+function syncStereoPanels(){
+  for(const p of panels){
+    let pair=stereoClones.get(p);
+    if(!pair){
+      const l=new CSS3DObject(p.element.cloneNode(true)), r=new CSS3DObject(p.element.cloneNode(true));
+      stereoSceneL.add(l); stereoSceneR.add(r); pair={l,r}; stereoClones.set(p,pair);
+    }
+    for(const c of [pair.l,pair.r]){c.position.copy(p.position);c.quaternion.copy(p.quaternion);c.scale.copy(p.scale);c.visible=p.visible;}
+  }
+}
 let viewMode='phone';
 function applyViewMode(mode){viewMode=mode==='stereo'?'stereo':'phone';document.body.classList.toggle('stereo',viewMode==='stereo');resize();toast(viewMode==='stereo'?'Cardboard split-screen enabled. Place phone in headset.':'Phone spatial view enabled.');}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('sel',x===b));viewMode=b.dataset.view;}));
@@ -1032,7 +1043,7 @@ function loop(now){
   updGame(dt, tips); animObjects(dt, now / 1000);
   if (world === 'space') drawEnv();
   drawFx(dt);
-  if(viewMode==='stereo'){stereo.update(camera);gl.setScissorTest(true);gl.setViewport(0,0,W/2,H);gl.setScissor(0,0,W/2,H);gl.render(glScene,stereo.cameraL);gl.setViewport(W/2,0,W/2,H);gl.setScissor(W/2,0,W/2,H);gl.render(glScene,stereo.cameraR);gl.setScissorTest(false);if(!flatO){cssL.render(scene,stereo.cameraL);cssR.render(scene,stereo.cameraR);}}
+  if(viewMode==='stereo'){stereo.update(camera);gl.setScissorTest(true);gl.setViewport(0,0,W/2,H);gl.setScissor(0,0,W/2,H);gl.render(glScene,stereo.cameraL);gl.setViewport(W/2,0,W/2,H);gl.setScissor(W/2,0,W/2,H);gl.render(glScene,stereo.cameraR);gl.setScissorTest(false);if(!flatO){syncStereoPanels();cssL.render(stereoSceneL,stereo.cameraL);cssR.render(stereoSceneR,stereo.cameraR);}}
   else{gl.setViewport(0,0,W,H);gl.render(glScene,camera);if(!flatO)cssL.render(scene,camera);}
   if (now - fpsT > 1000){
     fps = frames; frames = 0; fpsT = now;
