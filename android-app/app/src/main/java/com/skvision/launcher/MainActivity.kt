@@ -28,7 +28,7 @@ class MainActivity : Activity() {
 
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         status = TextView(this).apply {
-            text = "SK VISION  •  Preparing camera access…"
+            text = "SHAM  •  Preparing camera access…"
             setTextColor(Color.WHITE)
             textSize = 16f
             setBackgroundColor(Color.rgb(4, 10, 22))
@@ -101,7 +101,7 @@ class MainActivity : Activity() {
                 val root = findViewById<FrameLayout>(android.R.id.content).getChildAt(0) as FrameLayout
                 startVision(root)
             } else {
-                status.text = "Camera permission is needed for hand tracking. Enable it in Android Settings to use SK Vision."
+                status.text = "Camera permission is needed for hand tracking. Enable it in Android Settings to use SHAM."
             }
         }
     }
