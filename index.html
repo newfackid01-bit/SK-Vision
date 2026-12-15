@@ -1125,9 +1125,12 @@ async function startSpatial(afterButton = null){
   loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
   layout(); requestAnimationFrame(loop);
   addEventListener('pagehide', saveLayout); document.addEventListener('visibilitychange', () => { if (document.hidden) saveLayout(); });
-  setTimeout(() => { restoreLayout(); setInterval(saveLayout, 3000); }, 450);
-  if (afterButton) run(afterButton);
-
+  setTimeout(() => {
+    restoreLayout();
+    setInterval(saveLayout, 3000);
+    // Apply the selected launcher app AFTER saved layout restoration, so an old hidden state cannot hide it.
+    if (afterButton) run(afterButton);
+  }, 450);
   if (motionRequest) motionRequest.then(result => {
     motionOK = result === 'granted';
     if (!motionOK) toast('Motion permission is off. Drag the screen to look around.');
