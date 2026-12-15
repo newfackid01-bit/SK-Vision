@@ -727,7 +727,11 @@ const acts = {
   exitMode: () => setMode('ui')
 };
 function run(b){
-  if (b.closest('#start')) { startSpatial(b); return; }
+  if (b.closest('#start')) {
+    // External shortcuts must navigate during the original tap; waiting for camera permission can lose Android's user activation.
+    if (b.dataset.act === 'ext' && b.dataset.u) { location.href = b.dataset.u; return; }
+    startSpatial(b); return;
+  }
   b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 180);
   const inRing = !!b.closest('#ring');
   const f = acts[b.dataset.act]; f && f(b);
