@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "SHAM Space — Spatial Launcher",
+  "short_name": "SHAM Space",
+  "description": "A futuristic 3D spatial launcher for Android with 360-degree phone look controls and hand tracking.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050914",
+  "theme_color": "#050914",
+  "categories": ["utilities", "entertainment"],
+  "icons": [
+    {"src": "./sham-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
