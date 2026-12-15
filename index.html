@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#050914">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="SHAM Space">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./sham-icon.svg" type="image/svg+xml">
 <title>SHAM</title>
 <style>
 /* VOICE: playful tech demo, Quest-like calm glass
@@ -222,7 +227,8 @@ const focal = () => (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
 
 /* ---------- phone motion -> camera direction ---------- */
 let ori = null, motionOK = false;
-const qT = new THREE.Quaternion(), qz = new THREE.Quaternion(), E = new THREE.Euler();
+let touchYaw = 0, touchPitch = 0, lookPointer = null;
+const qT = new THREE.Quaternion(), qz = new THREE.Quaternion(), qOffset = new THREE.Quaternion(), E = new THREE.Euler();
 const q1 = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), Z = new THREE.Vector3(0, 0, 1);
 addEventListener('deviceorientation', e => { if (e.alpha != null) ori = e; });
 function updCam(){
@@ -230,7 +236,10 @@ function updCam(){
     const d = Math.PI / 180, so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * d;
     E.set(ori.beta * d, ori.alpha * d, -ori.gamma * d, 'YXZ');
     qT.setFromEuler(E); qT.multiply(q1); qT.multiply(qz.setFromAxisAngle(Z, -so));
+    E.set(touchPitch, touchYaw, 0, 'YXZ'); qOffset.setFromEuler(E); qT.multiply(qOffset);
     if (camera.quaternion.angleTo(qT) > 0.004) camera.quaternion.slerp(qT, 0.4);
+  } else {
+    camera.rotation.set(touchPitch, touchYaw, 0, 'YXZ');
   }
   camera.updateMatrixWorld();
 }
@@ -301,7 +310,7 @@ const ps = makePanel(`
   <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">🎮 PS5</b>
     <button data-act="psCode">Enter code</button><button data-act="gameMode" class="gmB">⚡ Game mode</button><button data-act="psUnmute" class="psSnd">🔊 Sound</button><button data-act="psClose">Close</button></div>
   <div class="scr"><canvas class="castC" width="1280" height="720"></canvas></div>
-  <p class="sub psSt" style="margin:10px 6px 0">On your Mac open <b>raw.githack.com/Sudhakaran7/SHAM/main/cast.html</b> (Chrome is best), then Menu → PS5 cast → type the code.</p>`, 960, 'psp', 1950);
+  <p class="sub psSt" style="margin:10px 6px 0">On your Mac open <b>Open the SHAM companion cast page on your computer</b> (Chrome is best), then Menu → PS5 cast → type the code.</p>`, 960, 'psp', 1950);
 ps.element.hidden = true;
 let castPeer = null;
 /* the stream plays in a tiny hidden <video>; frames are painted onto a canvas in the 3D screen
@@ -678,7 +687,7 @@ const acts = {
   maps: () => { openWeb('https://maps.google.com/maps?q=Coimbatore&output=embed'); front(web); },
   kb: () => front(kb, -.12), wxHere: () => { front(wx); $('#bWx').textContent = 'Hide weather'; },
   worldT: () => setWorld(world === 'room' ? 'space' : 'room'),
-  ext: e => { const w = window.open(e.dataset.u, '_blank'); if (!w) toast('Tap that icon with your finger to open it (it leaves SHAM)'); },
+  ext: e => { location.href = e.dataset.u; },
   key: e => { kText += e.dataset.k; kShow(); }, bksp: () => { kText = kText.slice(0, -1); kShow(); },
   kClear: () => { kText = ''; kShow(); }, kClose: () => { kb.element.hidden = true; },
   kGo: () => { if (!kText.trim()) return toast('Type something first'); openWeb(kText.trim()); front(web); },
@@ -1065,11 +1074,27 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
-/* finger touches also pop balloons */
+/* Touch-look fallback: drag empty space to look around the full 360° scene.
+   Sensor orientation remains active when available; touch adds a small look offset. */
 let touchTip = null;
-addEventListener('pointerdown', e => { if (mode === 'game') touchTip = [e.clientX, e.clientY]; });
-addEventListener('pointermove', e => { if (touchTip) touchTip = [e.clientX, e.clientY]; });
-addEventListener('pointerup', () => { touchTip = null; });
+const isUiTarget = e => e.target && e.target.closest && e.target.closest('.panel,button,input,textarea,select,#menu,#ring,#start');
+addEventListener('pointerdown', e => {
+  if (mode === 'game') touchTip = [e.clientX, e.clientY];
+  if (isUiTarget(e) || e.pointerType === 'mouse' && e.button !== 0) return;
+  lookPointer = {id:e.pointerId,x:e.clientX,y:e.clientY};
+});
+addEventListener('pointermove', e => {
+  if (touchTip) touchTip = [e.clientX, e.clientY];
+  if (!lookPointer || lookPointer.id !== e.pointerId) return;
+  const dx=e.clientX-lookPointer.x, dy=e.clientY-lookPointer.y;
+  lookPointer.x=e.clientX; lookPointer.y=e.clientY;
+  touchYaw -= dx*.0042; touchPitch=Math.max(-1.35,Math.min(1.35,touchPitch-dy*.0042));
+});
+const stopLook = e => { if (!e || !lookPointer || e.pointerId === lookPointer.id) lookPointer=null; touchTip=null; };
+addEventListener('pointerup', stopLook); addEventListener('pointercancel', stopLook);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}), {once:true});
+}
 
 /* ---------- start ---------- */
 async function startSpatial(afterButton = null){
