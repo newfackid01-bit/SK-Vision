@@ -1110,10 +1110,18 @@ async function startSpatial(afterButton = null){
     const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
     cam.srcObject = s; await cam.play();
   } catch {
-    st('Camera blocked. Allow camera access in your Android browser settings.'); $('#go').disabled = false; return;
+    motionOK = false;
+    world = 'space';
+    cam.style.display = 'none';
+    st('Camera unavailable — starting in touch-control space.');
+    toast('Camera is off. You can still look around by dragging the screen.');
   }
-  st('Loading hand tracking (about 8 MB)…');
-  try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
+  if (cam.srcObject) {
+    st('Loading hand tracking (about 8 MB)…');
+    try { await loadHands(st); } catch { toast('Hand tracking failed to load. Touch controls are still available.'); }
+  } else {
+    st('Touch-control space ready.');
+  }
   applyViewMode(viewMode);
   $('#start').remove();
   loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
